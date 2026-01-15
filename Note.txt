@@ -1,0 +1,1158 @@
+We are working on Next js frontend. 
+We have backend APi endpoints ready below is the code for reference
+
+API endpoints
+
+APP.ts
+import express from "express";
+import cors from "cors";
+import userRoutes from "./routes/userRoutes.js";
+import Companyrouter from "./routes/companyRoutes.js";
+import requestRouter from "./routes/requestsRoutes.js";
+import errorHandler from "./middlewares/errorHandler.js";
+
+//Aira Routes
+import ariaAuthRouter from "./aria/routes/ariaAuthRoutes.js";
+import ariaUserRouter from "./aria/routes/ariaUserRoutes.js";
+
+//Aria LLM
+import verificationRouter from "./aria/routes/projectVerificatonRoutes.js";
+
+
+//Aden Routes
+import adenAuthRouter from "./aden/routes/adenAuthRoutes.js";
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Routes
+app.use("/api/users", userRoutes);
+app.use("/api/company",Companyrouter);
+app.use("/api/demo",requestRouter);
+
+
+//Aria Routes
+app.use("/api/aria/auth",ariaAuthRouter);
+app.use("/api/aria/user",ariaUserRouter);
+
+app.use("/api/aria/verify",verificationRouter);
+
+
+//Aden Routes
+app.use("/api/aden/auth",adenAuthRouter);
+
+
+app.use(errorHandler);
+
+export default app;
+
+Aria Routes
+import { Router } from "express";
+import { signup, verifyEmail,googleLogin, loginWithEmail } from "../controller/ariaAuthController.js";
+
+
+const ariaAuthRouter = Router();
+
+ariaAuthRouter.post("/",signup);
+ariaAuthRouter.get("/verify-email",verifyEmail);
+ariaAuthRouter.post("/google-login",googleLogin);
+ariaAuthRouter.post("/login",loginWithEmail);
+
+export default ariaAuthRouter;
+import { Router } from "express";
+const ariaUserRouter = Router();
+
+import { getAllUsers,
+    getUserByID,
+    updateAbout,
+    updateSkills,
+    updateWorkExperience,
+    updateEducation,
+    updateProjects,
+    updateAchievements,
+    updateSocialLinks,
+    updateInterests,
+    updateProfile,
+    updateCertifications,
+    getMe} from "../controller/ariaUserControllers.js";
+
+import { authMiddleware } from "../../middlewares/ariaAuthMiddleware.js";
+
+ariaUserRouter.get("/",getAllUsers);
+ariaUserRouter.get("/me",authMiddleware,getMe);
+ariaUserRouter.get("/:id",authMiddleware,getUserByID);
+ariaUserRouter.patch("/about/:id",authMiddleware,updateAbout);
+ariaUserRouter.patch("/skills/:id",authMiddleware,updateSkills);
+ariaUserRouter.patch("/education/:id",authMiddleware,updateEducation);
+ariaUserRouter.patch("/projects/:id",authMiddleware,updateProjects);
+ariaUserRouter.patch("/work-experience/:id",authMiddleware,updateWorkExperience);
+ariaUserRouter.patch("/achievements/:id",authMiddleware,updateAchievements);
+ariaUserRouter.patch("/social_links/:id",authMiddleware,updateSocialLinks);
+ariaUserRouter.patch("/certifications/:id",authMiddleware,updateCertifications);
+ariaUserRouter.patch("/interests/:id",authMiddleware,updateInterests);
+ariaUserRouter.patch("/profile/:id",authMiddleware,updateProfile);
+
+export default ariaUserRouter;
+
+
+Controllers
+import { Request, Response, NextFunction } from "express";
+import catchAsync from "../../utils/catchAsync.js";
+import { ApiResponse } from "../../utils/apiResponse.js";
+import { sendVerificationEmail } from "../../utils/email.js";
+
+import { ariaAuthServices } from "../services/ariaAuth.js";
+
+export const signup = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { user, token } = await ariaAuthServices.signup(req.body);
+    // const token = ariaAuthServices.generateToken(user.id);
+    await sendVerificationEmail(user.email, token);
+
+    return res
+      .status(201)
+      .json(
+        new ApiResponse(
+          true,
+          "Signup successful! please verify your email",
+          user.id
+        )
+      );
+  }
+);
+
+export const loginWithEmail = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { email, password } = req.body;
+    console.log(email,password);
+    if (!email || !password)
+      return res
+        .status(401)
+        .json(new ApiResponse(false, "Email and password are required"));
+
+    const result = await ariaAuthServices.LoginWithEmail({ email, password });
+
+    res
+      .status(200)
+      .json(
+        new ApiResponse(true, "Login successfull", {
+          data: { user: result.user, token: result.token },
+        })
+      );
+  }
+);
+
+export const verifyEmail = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { token } = req.query;
+    if (!token) {
+      return next(new ApiResponse(false, "Invalid verification link"));
+    }
+    const user = await ariaAuthServices.verifyEmailService(token as string);
+    const jwtToken = ariaAuthServices.generateToken(user.id);
+
+    res.cookie("auth_token", jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 25 * 60 * 60 * 1000,
+    });
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(true, "Email verified successfully!", {
+          token: jwtToken,
+        })
+      );
+  }
+);
+
+export const resendVerificaionEmail = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { email } = req.body;
+
+    const token = await ariaAuthServices.resendVerificaionEmailService(email);
+
+    await sendVerificationEmail(email, token);
+
+    return res
+      .status(200)
+      .json(new ApiResponse(true, "Verification email resent successfully"));
+  }
+);
+
+export const googleLogin = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { idToken } = req.body;
+    if (!idToken)
+      return res
+        .status(400)
+        .json(new ApiResponse(false, "Google token missing"));
+
+    const result = await ariaAuthServices.handleGoogleLogin(idToken);
+
+    return res.status(200).json(
+      new ApiResponse(true, "Logged in with google", {
+        user: result.user,
+        token: result.token,
+      })
+    );
+  }
+);
+
+export const forgotPassword = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json(new ApiResponse(false, "Email is required"));
+    }
+
+    const token = await ariaAuthServices.forgotPasswordService(email);
+
+    return res
+      .status(200)
+      .json(new ApiResponse(true, "Password link sent to registered email"));
+  }
+);
+
+import { Request, Response, NextFunction } from "express";
+import catchAsync from "../../utils/catchAsync.js";
+import { ApiResponse } from "../../utils/apiResponse.js";
+
+import { ariaUserServices } from "../services/ariaUserServices.js";
+
+export const getMe = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const candidate = (req as any).candidate;
+
+    if (!candidate?.id) {
+      return res.status(200).json(new ApiResponse(false, "Unauthorized"));
+    }
+
+    const user = await ariaUserServices.getMe(candidate.id);
+    return res
+      .status(200)
+      .json(new ApiResponse(true, "Authenticated user fetched", user));
+  }
+);
+
+export const getAllUsers = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const users = await ariaUserServices.getAllUsers();
+    return res
+      .status(200)
+      .json(new ApiResponse(true, "All active aria users", users));
+  }
+);
+
+export const getUserByID = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    if (!id) {
+      return res.status(400).json(new ApiResponse(false, "UserId required"));
+    }
+
+    const user = await ariaUserServices.getUserByID(id);
+    return res
+      .status(200)
+      .json(new ApiResponse(true, "User fetched successfully", user));
+  }
+);
+
+export const updateAbout = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { about } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateAbout(id, about);
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateSkills = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { skills } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateSkills(id, skills);
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateWorkExperience = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { workExperience } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.workExperience(id, workExperience);
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateProjects = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    // console.log(req.body);
+    const { projects } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateProjects(id, projects);
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateEducation = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { education } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateEducation(id, education);
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateCertifications = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { certifications } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateCertifications(
+      id,
+      certifications
+    );
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateAchievements = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { achievements } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateAchievements(id, achievements);
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateSocialLinks = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { links } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateSocialLinks(id, links);
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateInterests = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { interests } = req.body;
+
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+
+    const result = await ariaUserServices.updateInterests(id, interests);
+
+    return res.status(200).json(new ApiResponse(true, "Success", result));
+  }
+);
+
+export const updateProfile = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    if (!id) return res.status(401).json(new ApiResponse(false, "Unothorized"));
+    const updatedProfile = await ariaUserServices.updateProfile(id, req.body);
+
+    return res
+      .status(200)
+      .json(new ApiResponse(true, "Success", updatedProfile));
+  }
+);
+
+
+Services 
+import {prisma} from "../../lib/prisma.js"
+import ApiError from "../../utils/apiError.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
+
+import { OAuth2Client } from "google-auth-library";
+
+
+const passwordRegex =/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+export const ariaAuthServices = {
+    //Email signup
+    async signup(data:{
+        name:string;
+        email: string;
+        password:string
+    }){
+    
+        const checkUser = await prisma.ariaCandidate.findUnique({where:{email:data.email}});
+
+        if(checkUser){
+            throw new ApiError(400,"Email already registered");
+        }
+
+        if(!passwordRegex.test(data.password)){
+            throw new ApiError(400,"Must Contain at least 1 uppercase,1lowercase,1 number,1 special character");
+        };
+
+        const hashedPassword = await bcrypt.hash(data.password,10);
+
+        const token = crypto.randomBytes(32).toString("hex");
+        const expiry = new Date(Date.now()+1000*60*15);
+        const now = new Date();
+
+        const user = await prisma.ariaCandidate.create({
+            data:{
+                name:data.name,
+                email:data.email,
+                passwordHash: hashedPassword,
+                authProvider: "email",
+                verificationToken: token,
+                verificationTokenExpiry:expiry,
+                lastVerificationSent: now,
+                isVerified: false
+            },
+        });
+        return {user,token};
+    },
+
+    async LoginWithEmail(data:{
+        email:string,
+        password:string
+    }){
+        const user = await prisma.ariaCandidate.findUnique({
+            where: {email:data.email},
+        });
+
+        if(!user || !user.passwordHash){
+            throw new ApiError(401,"Invalid Email or password");
+        };
+
+        if(!user.isVerified){
+            throw new ApiError(403,"please verify your email first");
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            data.password,
+            user.passwordHash
+        );
+
+        if(!isPasswordValid) throw new ApiError(401,"Invalid password or email");
+
+        const token = this.generateToken(user.id);
+        return {user,token};
+    },
+
+    async resendVerificaionEmailService(email:string){
+        const user = await prisma.ariaCandidate.findUnique({where:{email}});
+
+        if(!user) throw new ApiError(404,"User not found");
+        if(user.isVerified) throw new ApiError(400,"Email already verified");
+
+        const now = new Date();
+
+        if(user.lastVerificationSent && now.getTime() - user.lastVerificationSent.getTime() < 60 * 1000){
+            throw new ApiError(400,"Please wait for 1 minute before requesting a new verification email");
+        }
+
+        const token = crypto.randomBytes(32).toString("hex");
+        const expiry = new Date(Date.now()+1000*60*15);
+
+        await prisma.ariaCandidate.update({
+            where:{email},
+            data:{
+                verificationToken:token,
+                verificationTokenExpiry:expiry,
+                lastVerificationSent: now,
+            }
+        });
+
+        return token;
+    },
+
+    async verifyEmailService(token:string){
+        const user  = await prisma.ariaCandidate.findFirst({
+            where:{
+                verificationToken:token,
+                verificationTokenExpiry: {gt: new Date()},
+            },
+        });
+
+        if(!user){
+            throw new ApiError(400,"Token invalid or expired");
+        }
+
+        await prisma.ariaCandidate.update({
+            where:{id:user.id},
+            data: {
+                isVerified: true,
+                verificationToken:null,
+                verificationTokenExpiry:null,
+            },
+        });
+        return user;
+    },
+
+    generateToken(id:string){
+        return jwt.sign({sub:id},process.env.JWT_SECRET!,{
+            expiresIn: "7d",
+        });
+    },
+
+    async deleteExpiredUnverifiedUsers(){
+        const now  = new Date();
+
+        const result = await prisma.ariaCandidate.deleteMany({
+            where:{
+                isVerified:false,
+                verificationTokenExpiry:{lt:now},
+            },
+        });
+
+        return result.count;
+    },
+
+    async verifyGoogleToken(idToken:string){
+        const ticket  = await client.verifyIdToken({
+            idToken,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+
+        const payload = ticket.getPayload();
+        if(!payload){
+            throw new ApiError(401,"Invalid google token");
+        }
+
+        return {
+            name: payload.name || "",
+            email: payload.email,
+            picture: payload.picture,
+            sub: payload.sub,
+        };
+    },
+
+    async handleGoogleLogin(idToken:string){
+        const googleUser = await this.verifyGoogleToken(idToken);
+
+        if(!googleUser.email) throw new ApiError(400,"Google User has no email");
+
+        let user = await prisma.ariaCandidate.findUnique({
+            where: {email:googleUser.email},
+        });
+
+        if(!user){
+            user = await prisma.ariaCandidate.create({
+                data:{
+                    name: googleUser.name,
+                    email: googleUser.email,
+                    profilePic: googleUser.picture,
+                    isVerified: true,
+                    authProvider: "google",
+                    passwordHash:null
+                },
+            });
+        };
+
+        const token = this.generateToken(user.id);
+
+        return {user,token};
+    },
+
+    async forgotPasswordService(email:string){
+        const user = await prisma.ariaCandidate.findUnique({
+            where:{email}
+        });
+
+        if (!user) return;  //Not to reveal if user exists
+
+            // Google users cannot reset password
+        if (user.authProvider === "google") {
+            return;
+        }
+
+        const resetToken = crypto.randomBytes(32).toString("hex");
+        const expiry = new Date(Date.now() + 1000 * 60 * 15); // 15 min
+
+        await prisma.ariaCandidate.update({
+            where:{email},
+            data:{
+                passwordResetToken:resetToken,
+                passwordResetExpiry:expiry,
+            }
+        });
+
+        return resetToken;
+    },
+
+
+}
+
+
+import {prisma} from "../../lib/prisma.js";
+import ApiError from "../../utils/apiError.js";
+
+export const ariaUserServices = {
+    async getAllUsers(){
+        return await prisma.ariaCandidate.findMany({where:{status:"active"}});
+    },
+
+
+    async getMe(id:string){
+        const user = await prisma.ariaCandidate.findUnique({
+            where: {id},
+        })
+        return user;
+    },
+
+    async getUserByID(id:string){
+        return await prisma.ariaCandidate.findUnique({where:{id}});
+    },
+
+    async updateProfile(id:string,data:any){
+        const updateData:any = {};
+        if (data.name !== undefined) updateData.name = data.name;
+        if (data.phone !== undefined) updateData.phone = data.phone;
+        if (data.location !== undefined) updateData.location = data.location;
+        if (data.dateOfBirth !== undefined)
+        updateData.dateOfBirth = new Date(data.dateOfBirth);
+        if (data.profilePic !== undefined) updateData.profilePic = data.profilePic;
+        if (data.nationality !== undefined)
+        updateData.nationality = data.nationality;
+        if (data.languages !== undefined) updateData.languages = data.languages;
+        if (data.gender !== undefined) updateData.gender = data.gender;
+
+        if (Object.keys(updateData).length === 0) {
+            throw new ApiError(400, "No fields provided to update");
+        }
+
+        return prisma.ariaCandidate.update({
+            where:{id:id},
+            data:updateData,
+        });
+    },
+
+    async updateAbout(id:string,about:string){
+        if(!about || typeof(about) != "string"){
+            throw new ApiError(400,"About section is required");
+        }
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                about,
+                profileCompletion: 10,
+            },
+            select:{
+                id: true,
+                about: true,
+                profileCompletion: true,
+            },
+        });
+        return updateCanditate;
+    },
+
+    async updateSkills (id:string,skills:any[]){
+
+        if(!Array.isArray(skills)) throw new ApiError(400,"Skills must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                skills,
+                profileCompletion: 30,
+            },
+            select:{
+                id:true,
+                skills:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    },
+
+    async workExperience(id:string,work_experience:any[]){
+        
+        if(!Array.isArray(work_experience)) throw new ApiError(400,"Work experience must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                workExperience:work_experience,
+                profileCompletion: 50,
+            },
+            select:{
+                id:true,
+                workExperience:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    },
+
+    async updateProjects(id:string,projects:any[]){
+        
+        if(!Array.isArray(projects)) throw new ApiError(400,"Projects must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                projects,
+                profileCompletion: 60,
+            },
+            select:{
+                id:true,
+                projects:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    },
+
+    async updateEducation(id:string,education:any[]){
+        
+        if(!Array.isArray(education)) throw new ApiError(400,"Education must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                education,
+                profileCompletion: 90,
+            },
+            select:{
+                id:true,
+                education:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    },
+    
+    async updateCertifications(id:string,certifications:any[]){
+        
+        if(!Array.isArray(certifications)) throw new ApiError(400,"certifications must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                certifications,
+                profileCompletion: 90,
+            },
+            select:{
+                id:true,
+                certifications:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    },
+    
+    async updateInterests(id:string,interests:any[]){
+        
+        if(!Array.isArray(interests)) throw new ApiError(400,"Interests must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                interests,
+                profileCompletion: 90,
+            },
+            select:{
+                id:true,
+                interests:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    },
+
+    async updateAchievements(id:string,achievements:any[]){
+        
+        if(!Array.isArray(achievements)) throw new ApiError(400,"Achievements must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                achievements,
+                profileCompletion: 90,
+            },
+            select:{
+                id:true,
+                achievements:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    },
+
+    async updateSocialLinks(id:string,links:any[]){
+                
+        if(!Array.isArray(links)) throw new ApiError(400,"SocialLinks must be in array");
+
+        const updateCanditate = await prisma.ariaCandidate.update({
+            where:{id:id},
+            data:{
+                socialLinks:links,
+                profileCompletion: 90,
+            },
+            select:{
+                id:true,
+                socialLinks:true,
+                profileCompletion:true
+            },
+        });
+
+        return updateCanditate;
+    }
+
+}
+
+
+okay now the problem is login flow. in frontend where im getting errorHandler
+below is the code for login flow
+
+// lib/axios.ts
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  withCredentials: true, // CRITICAL
+});
+
+export default api;
+
+import { API_BASE_URL } from "@/utils/Api";
+export async function singupUser(payload: {
+  name: string;
+  email: string;
+  password: string;
+}) {
+  const res = await fetch(`${API_BASE_URL}/auth/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  console.log(data);
+  if (!res.ok) {
+    throw new Error(data.message || "Signup failed");
+  }
+
+  return data;
+}
+// import api from "@/lib/axios";
+
+// export async function singupUser(payload: {
+//   name: string;
+//   email: string;
+//   password: string;
+// }) {
+//   try {
+//     const res = await api.post(`${API_BASE_URL}/auth`, payload); // Axios handles JSON and cookies
+//     return res.data; // this is your ApiResponse object
+//   } catch (err: any) {
+//     console.log(err); // for debugging
+//     // Throw a proper error string, not an object
+//     if (err.response?.data?.message) {
+//       throw new Error(err.response.data.message);
+//     } else {
+//       throw new Error(err.message || "Signup failed");
+//     }
+//   }
+// }
+
+here i tried to use both axios and fetch when i use fetch it works but as soon as i click on verify link it says session expired and then i cant login again it gives incorrect email / password everytime
+when i used axios it just breaks completely 
+
+'use client';
+
+import React, { createContext, useContext, useState, useEffect } from 'react';
+
+interface AuthContextType {
+    token: string | null;
+    isAuthenticated: boolean;
+    login: (token: string) => void;
+    logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | null>(null);
+
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+    const [token, setToken] = useState<string | null>(null);
+
+    // Initialize from localStorage on client
+    useEffect(() => {
+        // defer state update to next tick
+        const stored = localStorage.getItem('aria_token');
+        if (stored) {
+            Promise.resolve().then(() => setToken(stored));
+        }
+    }, []);
+    const login = (newToken: string) => {
+        localStorage.setItem('aria_token', newToken);
+        setToken(newToken);
+    };
+
+    const logout = () => {
+        // localStorage.removeItem('aria_token');
+        setToken(null);
+    };
+
+    return (
+        <AuthContext.Provider
+            value={{
+                token,
+                isAuthenticated: !!token,
+                login,
+                logout,
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
+    );
+};
+
+export const useAuth = () => {
+    const ctx = useContext(AuthContext);
+    if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+    return ctx;
+};
+
+
+'use client'
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Label } from '@/components/ui/label';
+import { Input } from "@/components/ui/input";
+import { singupUser } from '@/lib/api/auth';
+import { Eye, EyeOff } from 'lucide-react';
+import { showError,showSuccess } from '@/lib/toast';
+
+const BottomGradient = () => {
+    return (
+        <>
+            <span className="absolute inset-x-0 -bottom-px block h-px w-full bg-linear-to-r from-transparent via-purple-500 to-transparent opacity-0 transition duration-500 group-hover/btn:opacity-100" />
+            <span className="absolute inset-x-10 -bottom-px mx-auto block h-px w-1/2 bg-linear-to-r from-transparent via-indigo-500 to-transparent opacity-0 blur-sm transition duration-500 group-hover/btn:opacity-100" />
+        </>
+    );
+};
+
+const SignupForm = () => {
+
+
+    const passwordRegex =
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,}$/;
+
+
+    const router = useRouter();
+    const [loading, setLoading] = useState(false);
+    const [verificationSent, setVerificationSent] = useState(false);
+    const [email, setEmail] = useState("");
+    const [hidepassword, setHidePassword] = useState(true);
+
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setLoading(true);
+
+        const formData = new FormData(e.currentTarget);
+        const name = formData.get("name") as string;
+        const email = formData.get("email") as string;
+        const password = formData.get("password") as string;
+
+
+        if (!passwordRegex.test(password)) {
+            showError(
+                "Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, 1 special character, and be at least 6 characters long", 60000
+            );
+            setLoading(false);
+            return;
+        }
+
+        try {
+            const res = await singupUser({
+                name: name,
+                email: email,
+                password: password,
+            });
+            setEmail(formData.get("email") as string);
+            setVerificationSent(true);
+            console.log(res);
+        } catch (err: any) {
+            showError(err);
+            console.log(err.message);
+
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    return (
+        <>
+            {verificationSent ? (
+                <div className="my-10 text-center space-y-4">
+                    <h2 className="text-lg font-semibold text-white">
+                        Check your email
+                    </h2>
+                    <p className="text-sm text-neutral-400">
+                        We’ve sent a verification link to
+                    </p>
+                    <p className="text-sm font-medium text-white">
+                        {email}
+                    </p>
+                    <p className="text-xs text-neutral-500">
+                        Click the link to activate your ARIA account.
+                    </p>
+                </div>
+            ) : (
+                <form className='my-5 flex flex-col gap-4' onSubmit={handleSubmit}>
+                    <div>
+                        <Label htmlFor='name' >Full Name</Label>
+                        <Input name="name" id='name' placeholder='Jon Snow' type='text' required />
+                    </div>
+                    <div>
+                        <Label htmlFor='email' >Email</Label>
+                        <Input name="email" id='email' placeholder='jonsnow@gmail.com' type='email' required />
+                    </div>
+                    <div className="relative">
+                        <Label htmlFor="password">Password</Label>
+
+                        <Input
+                            name="password"
+                            id="password"
+                            placeholder="Password"
+                            type={hidepassword ? "password" : "text"}
+                            className="pr-10"
+                            required
+                        />
+
+                        <button
+                            type="button"
+                            onClick={() => setHidePassword(prev => !prev)}
+                            className="absolute right-3 top-6 translate-y-1/2 text-sm text-neutral-400 hover:text-white cursor-pointer"
+                            aria-label={hidepassword ? "Show password" : "Hide password"}
+                        >
+                            {hidepassword ? <EyeOff /> : <Eye />}
+                        </button>
+                    </div>
+
+                    <button
+                        // disabled={loading}
+                        className=" group/btn relative block h-10 w-full rounded-md bg-zinc-800 from-zinc-900 to-zinc-900 shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer"
+                        type="submit">
+                        Sign up &rarr;
+                        <BottomGradient />
+                    </button>
+                    <div className="my-8 h-px w-full bg-linear-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+                </form>
+            )}
+        </>
+    )
+}
+
+export default SignupForm
+
+
+'use client';
+
+import { useAuth } from '@/context/AuthContext';
+import { useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { showError, showSuccess } from '@/lib/toast';
+import axios from 'axios';
+
+const VerifyEmailPage = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const token = searchParams.get('token');
+  const { login } = useAuth();
+  useEffect(() => {
+    if (!token) {
+      showError('Invalid verification link');
+      return;
+    }
+
+    const verifyEmail = async () => {
+      try {
+        const res = await axios.get(
+          `http://localhost:5000/api/aria/auth/verify-email`,
+          { params: { token } }
+        );
+
+        const jwtToken = res.data?.data?.token;
+
+        if (!jwtToken) {
+          throw new Error('Verification failed');
+        }
+
+        // Store token (choose ONE)
+
+        login(jwtToken);
+        // OR cookie if you prefer later
+
+        showSuccess('Email verified successfully');
+
+        router.replace('/dashboard');
+      } catch (err: any) {
+        console.log(err);
+        showError(err?.response?.data?.message || 'Verification failed');
+      }
+    };
+
+    verifyEmail();
+  }, [token, router]);
+
+  return (
+    <div className="flex h-screen items-center justify-center text-white">
+      <p className="text-sm text-neutral-400">
+        Verifying your email…
+      </p>
+    </div>
+  );
+};
+
+export default VerifyEmailPage;
+
+
+
+now what i want you to do is just go back to the step where there is just backend API ready and it works when i test on postman
+i want you to rethink about login architecture in safe way possible with no ambiguity of bypassing login from frontend. 
+i want you to go step by step in every process and once i say it works next then move to next step. show me just enough overview of entire thinking so i can see if you are right and then we work step by step in code.
