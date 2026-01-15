@@ -3,8 +3,8 @@
 import React, { useState } from 'react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
-import { signupUser, googleLogin, getGoogleIdToken } from '@/lib/api/auth' // centralized API
-import { Eye, EyeOff, Loader } from 'lucide-react'
+import { signupUser } from '@/lib/api/auth' // centralized API
+import { Eye, EyeOff } from 'lucide-react'
 import { showError } from '@/lib/toast'
 import { PASSWORD_REGEX } from '@/utils/Api'
 import { ERROR_MESSAGES } from '@/lib/constants/errorMessages'
@@ -21,28 +21,6 @@ const SignupForm = () => {
   const [verificationSent, setVerificationSent] = useState(false)
   const [email, setEmail] = useState('')
   const [hidePassword, setHidePassword] = useState(true)
-  const [googleLoading, setGoogleLoading] = useState(false)
-
-  // Handle Google login click
-  const handleGoogleLogin = async () => {
-    setGoogleLoading(true)
-    try {
-      /* 
-        You need to trigger Google sign-in manually using Google Identity Services.
-        Here, we assume you have a function to get idToken from Google popup.
-        Example using Google One Tap or popup could be implemented here.
-      */
-      // For demonstration, assuming we have idToken
-      const idToken = await getGoogleIdToken() // implement this function
-      const data = await googleLogin(idToken)
-      console.log('Google login success:', data)
-      // TODO: redirect user or set auth state
-    } catch (err: any) {
-      showError(err?.response?.data?.message || err?.message || 'Google login failed')
-    } finally {
-      setGoogleLoading(false)
-    }
-  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -86,16 +64,6 @@ const SignupForm = () => {
       ) : (
         <>
           {/* Custom Google Button */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={googleLoading}
-            className={`group/btn relative flex items-center justify-center gap-2 mb-4 h-10 w-full rounded-md bg-red-600 text-white font-medium
-              ${googleLoading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-red-700'}`}
-          >
-            {googleLoading ? <Loader className="animate-spin h-5 w-5" /> : 'Sign up with Google'}
-            <BottomGradient />
-          </button>
 
           {/* Or separator */}
           <div className="my-4 flex items-center gap-2 text-neutral-500 text-sm">
