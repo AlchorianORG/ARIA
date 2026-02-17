@@ -177,7 +177,7 @@ export default function Projects() {
         <>
             <div className="flex justify-between mb-4">
                 <h2 className="text-xl">Projects</h2>
-                <Button variant={} onClick={() => setAddOpen(true)}>Add Project</Button>
+                <Button variant={"default"} onClick={() => setAddOpen(true)}>Add Project</Button>
             </div>
 
             {loading ? (

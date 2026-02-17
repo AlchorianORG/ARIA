@@ -2,7 +2,6 @@
 
 
 import React from 'react'
-import { ExpandableCardDemo } from './Demo'
 import Projects from './Project'
 
 

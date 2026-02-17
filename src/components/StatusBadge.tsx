@@ -18,7 +18,7 @@ export function StatusBadge({ status }: { status: VerificationStatus }) {
           Under Review
         </Badge>
       );
-    case "started":
+    case "generating":
       return (
         <Badge className="bg-[#3b82f6]/10 text-[#3b82f6] gap-1">
           <AlertCircle className="w-3 h-3" />
