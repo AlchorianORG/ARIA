@@ -28,3 +28,5 @@ export const UPDATE_SOCIAL_LINKS_API = (id: string) => `${API_BASE_URL}/aria/use
 export const UPDATE_CERTIFICATIONS_API = (id: string) => `${API_BASE_URL}/aria/user/certifications/${id}`;
 export const UPDATE_INTERESTS_API = (id: string) => `${API_BASE_URL}/aria/user/interests/${id}`;
 export const UPDATE_PROFILE_API = (id: string) => `${API_BASE_URL}/aria/user/profile/${id}`;
+
+//AI routes

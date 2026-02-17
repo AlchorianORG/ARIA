@@ -59,7 +59,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="p-6 text-white">
+    <div className="p-6 text-white h-[200vh]">
       <h1 className="text-2xl font-semibold mb-4">
         Welcome, {user?.name || 'User'}
       </h1>

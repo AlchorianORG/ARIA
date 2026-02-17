@@ -1,34 +1,46 @@
-'use client'
 
-import { Spotlight } from './ui/spotlight-new'
-import React from 'react'
+import { ArrowRight } from 'lucide-react'
+import { Button } from './ui/button'
+import AnimatedScoreMockup from './AnimatedScoreMockup'
+import { Reveal } from '@/utils/Reveal'
 
 const Hero = () => {
     return (
-        <div className='h-screen w-full rounded-md flex flex-col items-center justify-center bg-linear-to-br from-purple-800/50 via-slate-950 to-slate-950 antialiased bg-grid-white/[0.02] relative overflow-hidden'>
-            <Spotlight />
-            <div className=" p-4 max-w-7xl mx-auto relative z-10 w-full ">
-                <h1 className="text-4xl md:text-5xl font-bold text-center bg-clip-text text-transparent bg-linear-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
-                    Welcome to ARIA
-                </h1>
-                <p className="mt-10 font-normal text-lg text-neutral-300 max-w-lg text-center mx-auto">
-                    An AI layer that understands candidates beyond CVs — intent, readiness, and real signals.
-                </p>
-            </div>
-            <a href="https://alchorian.netlify.app/aria" target='blank'>
-            <button className="px-2 h-10 w-50 rounded-md font-bold hover:-translate-y-1 transform transition duration-200 hover:shadow-md bg-linear-to-r from-purple-600 to-blue-600 text-white text-sm md:text-[15px] border-0 shadow-lg shadow-purple-500/50 hover:from-blue-500 hover:to-purple-500 cursor-pointer">
-                About Aria
-            </button>
-            </a>
-            <div className='mt-8 max-w-sm w-full'>
-                <h2 className='text-center text-lg text-gray-400 '>Already a user?</h2>
-                <div className='flex items-center justify-center gap-20 mt-2'>
-                    <a href="/login">Login</a>
-                    <a href="/signup">Signup</a>
+        <section className="relative min-h-[90vh] flex items-center justify-center px-6 py-20">
+            <div className="max-w-7xl mx-auto w-full">
+                <div className="grid lg:grid-cols-2 gap-16 items-center">
+                    <Reveal>
+
+                        <h1 className="text-5xl md:text-6xl lg:text-7xl font-light tracking-tight mb-6 leading-tight">
+                            Check Resume vs Job Description{' '}
+                            <span className="text-blue-400">Compatibility</span>
+                        </h1>
+                        <p className="text-lg md:text-xl text-neutral-400 mb-8 leading-relaxed max-w-2xl">
+                            Aria analyzes your resume against a specific job description using logic inspired by Boolean-based Applicant Tracking Systems.
+                        </p>
+
+                        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                            <Button
+                                size="lg"
+                                className="bg-blue-500 hover:bg-blue-600 text-white group"
+                            // onClick={onStartAnalysis}
+                            >
+                                Try ATS Compatibility Score (Beta)
+                                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                            </Button>
+                        </div>
+
+                        <p className="text-sm text-neutral-500 mt-4">
+                            No login required. Free during beta.
+                        </p>
+                    </Reveal>
+                    <Reveal>
+
+                        <AnimatedScoreMockup />
+                    </Reveal>
                 </div>
             </div>
-
-        </div>
+        </section>
     )
 }
 

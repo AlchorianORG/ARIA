@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useEffect } from "react";
@@ -18,6 +19,7 @@ export default function GoogleLoginButton() {
     );
     const { refreshUser } = useAuth();
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleGoogleResponse = async (response: any) => {
         try {
             const idToken = response.credential;
@@ -35,6 +37,7 @@ export default function GoogleLoginButton() {
     };
 
     useEffect(() => {
+        // eslint-disable-next-line prefer-const
         let interval: NodeJS.Timeout;
 
         const initGoogle = () => {
