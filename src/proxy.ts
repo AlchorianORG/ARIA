@@ -8,7 +8,7 @@ const blockedRoutes = [
   "/verify-email",
 ];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isBlockedRoute = blockedRoutes.some((route) =>
