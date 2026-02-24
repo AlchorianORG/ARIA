@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { Button } from './ui/button'
 import AnimatedScoreMockup from './AnimatedScoreMockup'
 import { Reveal } from '@/utils/Reveal'
+import Link from 'next/link'
 
 const Hero = () => {
     return (
@@ -20,14 +21,15 @@ const Hero = () => {
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-                            <Button
-                                size="lg"
-                                className="bg-blue-500 hover:bg-blue-600 text-white group"
-                            // onClick={onStartAnalysis}
-                            >
-                                Try ATS Compatibility Score (Beta)
-                                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                            </Button>
+                            <Link href="/ats">
+                                <Button
+                                    size="lg"
+                                    className="bg-blue-500 hover:bg-blue-600 text-white group"
+                                >
+                                    Try ATS Compatibility Score (Beta)
+                                    <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                </Button>
+                            </Link>
                         </div>
 
                         <p className="text-sm text-neutral-500 mt-4">
