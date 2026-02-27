@@ -63,15 +63,6 @@ const Results = () => {
                             className="mb-8"
                         >
                             <BackButton className="mb-6" />
-                            {/* <Button
-                                variant="ghost"
-                                // onClick={onBack}
-                                className="mb-6 text-neutral-400 hover:text-neutral-200"
-                            >
-                                <ArrowLeft className="mr-2 w-4 h-4" />
-                                Back to Home
-                            </Button> */}
-
                             <h1 className="text-4xl md:text-5xl font-light mb-4">
                                 ATS Compatibility Analysis
                             </h1>
