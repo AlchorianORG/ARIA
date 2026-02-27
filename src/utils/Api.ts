@@ -29,4 +29,5 @@ export const UPDATE_CERTIFICATIONS_API = (id: string) => `${API_BASE_URL}/aria/u
 export const UPDATE_INTERESTS_API = (id: string) => `${API_BASE_URL}/aria/user/interests/${id}`;
 export const UPDATE_PROFILE_API = (id: string) => `${API_BASE_URL}/aria/user/profile/${id}`;
 
-//AI routes
+//ATS ROutes
+export const RESUME_EVALUATION_API = `${API_BASE_URL}/aria/ats/analyze`;

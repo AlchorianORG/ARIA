@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { useEffect, useState } from 'react';
 import React from 'react'
@@ -6,15 +5,26 @@ import { motion } from 'motion/react';
 import { ArrowLeft, CheckCircle2, XCircle, AlertTriangle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BackButton from '@/components/BackButton';
-const Results = () => {
-    const [result, setResult] = useState<any>(null)
 
-    useEffect(() => {
+type ATSResultData = {
+    totalScore: number
+    matchedSkills: string[]
+    missingRequiredSkills: string[]
+    missingPreferredSkills: string[]
+    aiSummary: string
+}
+
+type ATSResult = {
+    data: ATSResultData
+}
+
+const Results = () => {
+    const [result] = useState<ATSResult | null>(() => {
+        if (typeof window === "undefined") return null
+
         const stored = sessionStorage.getItem("atsResult")
-        if (stored) {
-            setResult(JSON.parse(stored))
-        }
-    }, [])
+        return stored ? JSON.parse(stored) : null
+    })
 
     if (!result) {
         return (
@@ -25,48 +35,6 @@ const Results = () => {
     }
 
     console.log("Result", result.data);
-
-    // Mock evaluation data - in a real app, this would come from the analysis
-    const score = 68;
-    const matchedKeywords = [
-        'React',
-        'JavaScript',
-        'Node.js',
-        'TypeScript',
-        'AWS',
-        'MongoDB',
-        'REST API',
-        'Git',
-    ];
-    const missingKeywords = [
-        'Docker',
-        'Kubernetes',
-        'CI/CD',
-        'Microservices',
-        'GraphQL',
-        'Redis',
-    ];
-    const synonymMismatches = [
-        { resume: 'React', jd: 'React.js', status: 'warning' },
-        { resume: 'JavaScript', jd: 'JS', status: 'warning' },
-        { resume: 'Node.js', jd: 'NodeJS', status: 'warning' },
-    ];
-
-    const aiSummary = `Your resume shows strong fundamentals in full-stack development, but there are critical gaps in DevOps and modern architecture patterns that could significantly impact ATS scoring.
-
-Key Issues:
-• Missing container technologies (Docker, Kubernetes) which appear 12 times in the JD
-• No mention of CI/CD pipeline experience - a required skill
-• Microservices architecture not referenced despite being central to the role
-• GraphQL missing while REST API is present
-
-The Boolean logic used by many ATS systems will flag these exact keyword absences, potentially filtering your application before human review.
-
-Recommendations:
-• Add Docker/Kubernetes experience if you have it, even from personal projects
-• Explicitly mention any CI/CD tools used (Jenkins, GitHub Actions, etc.)
-• Restructure experience descriptions to include "microservices" terminology
-• Consider adding a Technical Skills section for exact keyword matching`;
     return (
         <div>
 
@@ -126,7 +94,7 @@ Recommendations:
                                     </div>
                                     <div className="flex items-baseline gap-3">
                                         <motion.span
-                                            className={`text-6xl font-light ${result.data.totalScore >= 80 ? 'text-green-400' : score >= 60 ? 'text-amber-400' : 'text-red-400'
+                                            className={`text-6xl font-light ${result.data.totalScore >= 80 ? 'text-green-400' : result.data.totalScore >= 60 ? 'text-amber-400' : 'text-red-400'
                                                 }`}
                                             initial={{ opacity: 0, scale: 0.5 }}
                                             animate={{ opacity: 1, scale: 1 }}
@@ -143,7 +111,7 @@ Recommendations:
 
                                     <div className="mt-6 bg-amber-500/10 border border-amber-500/20 rounded-lg p-4">
                                         <div className="flex gap-3">
-                                            <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                                            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                                             <div className="text-sm text-amber-200/90">
                                                 <strong className="text-amber-300">This score may feel harsh.</strong> ATS systems use Boolean logic,
                                                 meaning missing keywords significantly impact compatibility. This is intentional — the goal is accuracy, not flattery.
@@ -168,7 +136,7 @@ Recommendations:
                                 </div>
 
                                 <div className="flex flex-wrap gap-3">
-                                    {result.data.matchedSkills.map((keyword, i) => (
+                                    {result.data.matchedSkills.map((keyword: string, i: number) => (
                                         <motion.div
                                             key={keyword}
                                             initial={{ opacity: 0, scale: 0.8 }}

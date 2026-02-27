@@ -1,13 +1,11 @@
 import React from 'react'
 import Results from './Results'
-
-const ResultPage = () => {
+const page = () => {
   return (
     <div>
-
         <Results/>
     </div>
   )
 }
 
-export default ResultPage
+export default page

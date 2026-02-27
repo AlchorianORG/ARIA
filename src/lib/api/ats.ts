@@ -1,5 +1,7 @@
 import api from "@/lib/axios";
 import { showError, showSuccess } from "@/lib/toast";
+import { RESUME_EVALUATION_API } from "@/utils/Api";
+import { ApiErrorResponse } from "./type";
 
 export const analyze = async (rawJD: string, resumeFile: File) => {
   try {
@@ -7,21 +9,25 @@ export const analyze = async (rawJD: string, resumeFile: File) => {
     formData.append("rawJD", rawJD);
     formData.append("resume", resumeFile);
 
-    const res = await api.post(
-      "http://localhost:5000/api/aria/ats/analyze",
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+    const res = await api.post(RESUME_EVALUATION_API, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
       },
-    );
+    });
 
     return res.data;
-  } catch (err) {
+  } catch (err: unknown) {
     console.error(err);
-    throw new Error(
-      err?.response?.data?.message || err?.message || "ATS evaluation failed",
-    );
+    const message =
+      (
+        err as {
+          response?: { data?: ApiErrorResponse };
+          message?: string;
+        }
+      )?.response?.data?.message ??
+      (err as Error)?.message ??
+      "ATS evaluation failed";
+
+    throw new Error(message);
   }
 };
