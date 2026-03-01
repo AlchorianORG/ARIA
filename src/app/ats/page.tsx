@@ -1,4 +1,4 @@
-import React from 'react'
+
 import JobDescription from './JobDescription'
 import BackButton from '@/components/BackButton'
 
