@@ -1,11 +1,12 @@
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { Button } from './ui/button';
 import { Reveal } from '@/utils/Reveal';
+import WaitListSection from './WaitListSection';
 
 const CommingSoon = () => {
   return (
         <section className="relative py-24 px-6">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <Reveal className="relative bg-linear-to-br from-blue-950/30 to-violet-950/30 border border-blue-500/20 rounded-2xl p-10 md:p-12 overflow-hidden" >
 
           <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl" />
@@ -27,10 +28,11 @@ const CommingSoon = () => {
               Aria will soon automatically restructure and rewrite your resume to maximize compatibility for specific job descriptions — <strong className="text-white">without fabricating experience</strong>.
             </p>
 
-            <Button className="bg-blue-500 hover:bg-blue-600 text-white group">
+            <WaitListSection/>
+            {/* <Button className="bg-blue-500 hover:bg-blue-600 text-white group">
               Join Early Access
               <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Button>
+            </Button> */}
           </div>
           </Reveal>
       </div>

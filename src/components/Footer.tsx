@@ -14,19 +14,19 @@ const Footer = () => {
 
                     <nav className="flex gap-8">
                         <a
-                            href="#about"
+                            href="/about"
                             className="text-sm text-neutral-400 hover:text-neutral-200 transition-colors"
                         >
                             About
                         </a>
                         <a
-                            href="#privacy"
+                            href="/privacy"
                             className="text-sm text-neutral-400 hover:text-neutral-200 transition-colors"
                         >
                             Privacy
                         </a>
                         <a
-                            href="#contact"
+                            href="/contact"
                             className="text-sm text-neutral-400 hover:text-neutral-200 transition-colors"
                         >
                             Contact

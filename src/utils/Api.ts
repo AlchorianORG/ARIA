@@ -31,3 +31,4 @@ export const UPDATE_PROFILE_API = (id: string) => `${API_BASE_URL}/aria/user/pro
 
 //ATS ROutes
 export const RESUME_EVALUATION_API = `${API_BASE_URL}/aria/ats/analyze`;
+export const WAITLIST_API = `${API_BASE_URL}/aria/waitlist`;

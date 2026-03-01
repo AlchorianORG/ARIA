@@ -1,10 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react';
-import React from 'react'
 import { motion } from 'motion/react';
-import { ArrowLeft, CheckCircle2, XCircle, AlertTriangle, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {CheckCircle2, XCircle, AlertTriangle, Sparkles } from 'lucide-react';
 import BackButton from '@/components/BackButton';
+import WaitListSection from '@/components/WaitListSection';
+import { useRouter } from "next/navigation";
 
 type ATSResultData = {
     totalScore: number
@@ -19,20 +19,21 @@ type ATSResult = {
 }
 
 const Results = () => {
-    const [result] = useState<ATSResult | null>(() => {
-        if (typeof window === "undefined") return null
+    const router = useRouter();
+    const [result, setResult] = useState<ATSResult | null>(null);
 
-        const stored = sessionStorage.getItem("atsResult")
-        return stored ? JSON.parse(stored) : null
-    })
+    useEffect(() => {
+        const stored = sessionStorage.getItem("atsResult");
 
-    if (!result) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-neutral-950 text-neutral-400">
-                Loading result...
-            </div>
-        );
-    }
+        if (!stored) {
+            router.replace("/"); // Redirect to home
+            return;
+        }
+
+        setResult(JSON.parse(stored));
+    }, [router]);
+
+    if (!result) return null;
 
     console.log("Result", result.data);
     return (
@@ -272,13 +273,9 @@ const Results = () => {
                                     Our Resume Optimization Engine will soon automatically restructure your resume
                                     to maximize compatibility — without fabricating experience.
                                 </p>
-                                <Button
-                                    // onClick={onJoinWaitlist}
-                                    size="lg"
-                                    className="bg-blue-500 hover:bg-blue-600 text-white"
-                                >
-                                    Join Early Access Waitlist
-                                </Button>
+                                <div className='flex justify-center'>
+                                    <WaitListSection />
+                                </div>
                             </motion.div>
                         </div>
                     </div>

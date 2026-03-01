@@ -28,7 +28,7 @@ const WhatYouReceive = () => {
     return (
         <div>
             <section className="relative py-24 px-6">
-                <div className="max-w-7xl mx-auto">
+                <div className="max-w-5xl mx-auto">
                     <Reveal>
                         <div className="text-center mb-16">
                             <h2 className="text-4xl md:text-5xl font-light mb-4">
@@ -37,7 +37,7 @@ const WhatYouReceive = () => {
                         </div>
                     </Reveal>
 
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid md:grid-cols-2 gap-6">
                         {features.map((feature, index) => (
                             <StaggerItem key={index} index={index}
                                 className="group relative bg-neutral-900/30 border border-neutral-800 rounded-xl p-6 hover:border-blue-500/30 transition-all duration-300"

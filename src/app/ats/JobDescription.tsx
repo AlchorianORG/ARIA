@@ -10,6 +10,7 @@ import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Reveal } from "@/utils/Reveal";
 import { analyze } from "@/lib/api/ats";
+import ATSLoader from "@/utils/ATSLoader";
 
 const JobDescription = () => {
   const router = useRouter();
@@ -17,6 +18,7 @@ const JobDescription = () => {
   const [jobDescription, setJobDescription] = useState("");
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -57,15 +59,16 @@ const JobDescription = () => {
   // 🔥 Full screen loader state
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-black">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-blue-500" />
-        <p className="mt-6 text-neutral-400 text-lg">
-          Analyzing your resume...
-        </p>
-        <p className="text-neutral-600 text-sm mt-2">
-          Extracting skills and comparing keywords
-        </p>
-      </div>
+      <ATSLoader/>
+      // <div className="min-h-screen flex flex-col items-center justify-center bg-black">
+      //   <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-blue-500" />
+      //   <p className="mt-6 text-neutral-400 text-lg">
+      //     Analyzing your resume...
+      //   </p>
+      //   <p className="text-neutral-600 text-sm mt-2">
+      //     Extracting skills and comparing keywords
+      //   </p>
+      // </div>
     );
   }
 

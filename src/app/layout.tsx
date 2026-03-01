@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body
         className={`antialiased bg-linear-to-br from-slate-950/50 to-slate-950 bg-grid-white/[0.02] overflow-x-hidden `}
       >

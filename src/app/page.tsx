@@ -1,11 +1,11 @@
 
 import CommingSoon from '@/components/CommingSoon';
-import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import { HowItWorksSection } from '@/components/HowItWorks';
+import MakeHiringBetter from '@/components/MakeHiringBetter';
 import TransparencySection from '@/components/TransparencySection';
 import { Spotlight } from '@/components/ui/spotlight-new';
-import WaitListSection from '@/components/WaitListSection';
 import WhatYouReceive from '@/components/WhatYouReceive';
 
 export default function Home() {
@@ -13,12 +13,13 @@ export default function Home() {
     <div className="">
       <div className=''>
         <Spotlight />
+        <Header/>
         <Hero />
         <HowItWorksSection />
         <TransparencySection/>
         <WhatYouReceive/>
         <CommingSoon/>
-        <WaitListSection/>
+        <MakeHiringBetter/>
         {/* <Footer/> */}
       </div>
     </div>
