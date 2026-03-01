@@ -1,5 +1,5 @@
 import { Reveal } from '@/utils/Reveal';
-import { Button } from './ui/button';
+import { Button } from './ui/Button';
 import { ArrowRight } from 'lucide-react';
 
 const MakeHiringBetter = () => {

@@ -1,5 +1,5 @@
 import { Sparkles, ArrowRight } from 'lucide-react';
-import { Button } from './ui/button';
+import { Button } from './ui/Button';
 import { Reveal } from '@/utils/Reveal';
 import WaitListSection from './WaitListSection';
 

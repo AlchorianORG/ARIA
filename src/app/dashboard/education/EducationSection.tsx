@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { EducationCard } from './EducationCard';
 import { EducationDialog } from './EducationDialog';
 import { Education } from './types';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import { Plus } from 'lucide-react';
 import { getCurrentUser, updateEducation } from '@/lib/api/Users';
 import { toast } from 'sonner';
