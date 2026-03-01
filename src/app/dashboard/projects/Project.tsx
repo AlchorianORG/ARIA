@@ -8,7 +8,7 @@ import { ProjectDetailsDialog } from "./ProjectDetailsDialog";
 import { VerificationDialog } from "./VerificationDialog";
 import { EditProjectDialog } from "./EditProjectDialog";
 import { DeleteProjectDialog } from "./DeleteProjectDialog";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { getCurrentUser, updateProjects } from "@/lib/api/Users";
 import { toast } from "sonner";
 

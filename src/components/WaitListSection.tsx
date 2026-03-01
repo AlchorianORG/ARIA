@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react';
-import { Button } from './ui/Button';
+import { Button } from './ui/button';
 import { ArrowRight } from "lucide-react";
 import { Waitlist } from '@/lib/api/ats';
 

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button } from './ui/Button'
+import { Button } from './ui/button'
 import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Reveal } from '@/utils/Reveal'
