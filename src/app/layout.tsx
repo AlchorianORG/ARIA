@@ -3,7 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 
 import { Toaster } from "@/components/ui/sonner";
-import { AuthProvider } from "@/context/AuthContext";
+// import { AuthProvider } from "@/context/AuthContext";
 import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Aria -By Alchorian",
@@ -24,9 +24,9 @@ export default function RootLayout({
           src="https://accounts.google.com/gsi/client"
           strategy="afterInteractive"
         />
-        <AuthProvider>
+        {/* <AuthProvider> */}
           {children}
-        </AuthProvider>
+        {/* </AuthProvider> */}
         <Footer/>
         <Toaster position="top-right" richColors closeButton />
       </body>
