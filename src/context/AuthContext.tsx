@@ -61,9 +61,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  useEffect(() => {
-    fetchMe();
-  }, []);
+  // useEffect(() => {
+  //   fetchMe();
+  // }, []);
 
   const refreshUser = async () => {
   await fetchMe();
