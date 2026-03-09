@@ -135,3 +135,8 @@ body {
 /* .alchorian_header{
   //todo
 } */
+
+
+.checker > section{
+  border: 4px solid red
+}

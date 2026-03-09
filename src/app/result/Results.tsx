@@ -5,6 +5,7 @@ import {CheckCircle2, XCircle, AlertTriangle, Sparkles } from 'lucide-react';
 import BackButton from '@/components/BackButton';
 import WaitListSection from '@/components/WaitListSection';
 import { useRouter } from "next/navigation";
+import { trackEvent } from '@/utils/analytics';
 
 type ATSResultData = {
     totalScore: number
@@ -23,6 +24,8 @@ const Results = () => {
     const [result, setResult] = useState<ATSResult | null>(null);
 
     useEffect(() => {
+
+        trackEvent("ats_result_view", "conversion", "analysis_result");
         const stored = sessionStorage.getItem("atsResult");
 
         if (!stored) {
@@ -247,7 +250,7 @@ const Results = () => {
                                 initial={{ opacity: 0, y: 30 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.5 }}
-                                className="bg-gradient-to-br from-violet-950/30 to-blue-950/30 border border-violet-500/20 rounded-2xl p-8"
+                                className="bg-linear-to-br from-violet-950/30 to-blue-950/30 border border-violet-500/20 rounded-2xl p-8"
                             >
                                 <div className="flex items-center gap-3 mb-6">
                                     <Sparkles className="w-6 h-6 text-violet-400" />

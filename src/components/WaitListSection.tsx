@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 import { ArrowRight } from "lucide-react";
 import { Waitlist } from '@/lib/api/ats';
+import { trackEvent } from '@/utils/analytics';
 
 const WaitListSection = () => {
   const [email, setEmail] = useState("");
@@ -22,12 +23,22 @@ const WaitListSection = () => {
       setLoading(true);
       setMessage("");
 
-      await Waitlist(email); // FIXED
+      // Track click attempt
+      trackEvent("waitlist_click", "conversion", "early_access");
+
+      await Waitlist(email);
+
+      // Track successful signup
+      trackEvent("waitlist_success", "conversion", "early_access");
 
       setMessage("Successfully joined!");
       setEmail("");
-    } catch (error:any) {
-      setMessage(error.message || "Something went wrong");
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        setMessage(error.message);
+      } else {
+        setMessage("Something went wrong");
+      }
     } finally {
       setLoading(false);
     }

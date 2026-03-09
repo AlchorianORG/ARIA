@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,16 +11,24 @@ import { Input } from "@/components/ui/input";
 import { Reveal } from "@/utils/Reveal";
 import { analyze } from "@/lib/api/ats";
 import ATSLoader from "@/utils/ATSLoader";
+import { showError } from "@/lib/toast";
+import { trackEvent } from "@/utils/analytics";
 
 const JobDescription = () => {
+
+  useEffect(() => {
+    trackEvent("ats_page_view", "page", "ats_tool");
+  }, []);
+
   const router = useRouter();
 
   const [jobDescription, setJobDescription] = useState("");
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-  
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    trackEvent("resume_uploaded", "engagement", "ats_tool");
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -35,6 +43,7 @@ const JobDescription = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    trackEvent("ats_analyze_click", "conversion", "ats_analysis");
 
     if (!jobDescription || !resumeFile) {
       alert("Please provide both Job Description and Resume.");
@@ -50,8 +59,13 @@ const JobDescription = () => {
       sessionStorage.setItem("atsResult", JSON.stringify(result));
 
       router.push("/result");
-    } catch (error: any) {
-      alert(error.message || "Something went wrong");
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        showError(error.message);
+      }
+      else {
+        showError("Something went wrong");
+      }
       setLoading(false);
     }
   };
@@ -59,7 +73,7 @@ const JobDescription = () => {
   // 🔥 Full screen loader state
   if (loading) {
     return (
-      <ATSLoader/>
+      <ATSLoader />
       // <div className="min-h-screen flex flex-col items-center justify-center bg-black">
       //   <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-blue-500" />
       //   <p className="mt-6 text-neutral-400 text-lg">

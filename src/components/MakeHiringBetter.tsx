@@ -3,6 +3,7 @@ import { Button } from './ui/button';
 import { ArrowRight } from 'lucide-react';
 
 const MakeHiringBetter = () => {
+    const TYPEFORM = process.env.NEXT_PUBLIC_TYPEFORM_API;
     return (
         <section className="relative py-24 px-6">
             <div className="max-w-5xl mx-auto">
@@ -39,7 +40,7 @@ const MakeHiringBetter = () => {
                         <Reveal
                             className="pt-4"
                         >
-                            <a href="">
+                            <a href={TYPEFORM} target='_blank'>
 
                             <Button
                                 size="lg"

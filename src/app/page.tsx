@@ -11,8 +11,8 @@ import WhatYouReceive from '@/components/WhatYouReceive';
 export default function Home() {
   return (
     <div className="">
-      <div className=''>
-        <Spotlight />
+      <div className='overflow-hidden'>
+        {/* <Spotlight /> */}
         <Header/>
         <Hero />
         <HowItWorksSection />
