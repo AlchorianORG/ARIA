@@ -40,6 +40,9 @@ export default function RootLayout({
   const GOOGLE_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS
   return (
     <html lang="en" className="dark">
+      <head>
+        <link rel="icon" href="/favicon.ico" />
+      </head>
       <body
         className={`antialiased bg-linear-to-br from-slate-950/50 to-slate-950 bg-grid-white/[0.02] overflow-x-hidden `}
       >

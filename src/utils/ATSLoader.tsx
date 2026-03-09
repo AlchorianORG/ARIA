@@ -145,6 +145,7 @@ const ATSLoader = () => {
           transition={{ duration: 0.6, delay: 0.8 }}
         >
           Analyzing resume compatibility…
+          It May take a minute
         </motion.p>
 
         {/* Subtle pulsing dots */}
