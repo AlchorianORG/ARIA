@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     siteName: "Alchorian",
     images: [
       {
-        url: "https://ariademo.netlify.app/images/aria_og_image.png",
+        url: "/alchorian.png",
         width: 1200,
         height: 630,
         alt: "Aria ATS Compatibility Score",
@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Aria by Alchorian | ATS Resume Compatibility & Optimization",
     description: "Analyze your resume against job descriptions, get compatibility scores, keyword insights, and AI-generated alignment recommendations. Free beta, no login required.",
-    images: ["https://ariademo.netlify.appimages/aria_og_image.png"],
-    site: "@AlchorianHQ",
-    creator: "@AlchorianHQ",
+    images: ["./alchorian.png"],
+    site: "@Alchorian",
+    creator: "@Alchorian",
   },
 };
 
