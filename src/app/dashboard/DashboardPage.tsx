@@ -24,30 +24,30 @@ const DashboardPage = () => {
   };
 
   // Load user data
-  useEffect(() => {
-    let isMounted = true; // avoid state update after redirect
+  // useEffect(() => {
+  //   let isMounted = true; // avoid state update after redirect
 
-    const loadUser = async () => {
-      try {
-        const userData = await getCurrentUser(); // centralized
-        if (!isMounted) return;
-        setUser(userData);
-      } catch (err) {
-        if (!isMounted) return;
-        console.error(err);
-        showError('Session expired. Please login again.');
-        router.replace('/login');
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
+  //   const loadUser = async () => {
+  //     try {
+  //       const userData = await getCurrentUser(); // centralized
+  //       if (!isMounted) return;
+  //       setUser(userData);
+  //     } catch (err) {
+  //       if (!isMounted) return;
+  //       console.error(err);
+  //       showError('Session expired. Please login again.');
+  //       router.replace('/login');
+  //     } finally {
+  //       if (isMounted) setLoading(false);
+  //     }
+  //   };
 
-    loadUser();
+  //   loadUser();
 
-    return () => {
-      isMounted = false;
-    };
-  }, [router]);
+  //   return () => {
+  //     isMounted = false;
+  //   };
+  // }, [router]);
 
 
   if (loading) {

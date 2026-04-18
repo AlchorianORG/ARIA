@@ -4,6 +4,7 @@ import {   SIGN_UP_API,
   VERIFY_EMAIL_API, } from "@/utils/Api";
 import api from '@/lib/axios';
 import { showError, showSuccess } from '@/lib/toast';
+import { LogIn } from "lucide-react";
 
 // Sign up user
 export const signupUser = async (data: { name: string; email: string; password: string }) => {
@@ -38,6 +39,7 @@ export const loginUser = async (data: { email: string; password: string }) => {
     throw new Error(err?.response?.data?.message || err?.message || "Login failed");
   }
 };
+
 
 // Logout user
 export const logoutUser = async () => {

@@ -4,7 +4,8 @@ import DashboardPage from './DashboardPage'
 const page = () => {
   return (
     <>
-    <DashboardPage/>
+    {/* <DashboardPage/> */}
+    DashBoard Page
     </>
   )
 }
