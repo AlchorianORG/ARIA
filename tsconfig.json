@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-, "src/app/dashboard/layout", "next.config.js"  ],
+, "src/app/dashboard/layout", "next.config.js", "src/app/signup/SignupForm.tsx.bkp"  ],
   "exclude": ["node_modules"]
 }

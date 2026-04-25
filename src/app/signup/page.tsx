@@ -15,6 +15,7 @@ import {
 } from '../../components/ui/dialog';
 import { Upload, UserCircle } from 'lucide-react';
 import GoogleLoginButton from '../login/GoogleLoginButton';
+import SignupWithEmail from './SignupWithEmail';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -65,59 +66,7 @@ export default function SignupPage() {
               Get started with Aria by Alchorian
             </p>
 
-            <form onSubmit={handleSignup} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-neutral-300">
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-neutral-800/50 border-neutral-700 text-white placeholder:text-neutral-500 focus:border-blue-500 focus:ring-blue-500/20"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-neutral-300">
-                  Password
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-neutral-800/50 border-neutral-700 text-white placeholder:text-neutral-500 focus:border-blue-500 focus:ring-blue-500/20"
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-neutral-300">
-                  Confirm Password
-                </Label>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="bg-neutral-800/50 border-neutral-700 text-white placeholder:text-neutral-500 focus:border-blue-500 focus:ring-blue-500/20"
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-blue-500 hover:bg-blue-600 text-white"
-              >
-                Sign Up
-              </Button>
-            </form>
+            <SignupWithEmail/>
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">

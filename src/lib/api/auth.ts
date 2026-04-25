@@ -58,38 +58,24 @@ export const googleLogin = async () => {
   console.log("YUP im alive")
 }
 
-
 export function getGoogleIdToken(): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!window.google) {
-      reject(new Error('Google API not loaded'))
-      return
+      reject(new Error('Google API not loaded'));
+      return;
     }
 
-    const client = window.google.accounts.oauth2.initTokenClient({
+    window.google.accounts.id.initialize({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-      scope: 'email profile',
       callback: (response: any) => {
-        if (response?.access_token) {
-          // Use the access_token to get idToken via userinfo endpoint
-          fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-            headers: {
-              Authorization: `Bearer ${response.access_token}`,
-            },
-          })
-            .then(res => res.json())
-            .then(user => {
-              if (!user.sub) return reject(new Error('No Google user id'))
-              // The `idToken` backend needs can be the access_token or user JWT depending on your backend
-              resolve(response.access_token)
-            })
-            .catch(err => reject(err))
+        if (response?.credential) {
+          resolve(response.credential); // THIS is the ID token
         } else {
-          reject(new Error('No token received from Google'))
+          reject(new Error('No credential received'));
         }
       },
-    })
+    });
 
-    client.requestAccessToken()
-  })
+    window.google.accounts.id.prompt(); // triggers Google popup
+  });
 }

@@ -46,6 +46,11 @@ export default function RootLayout({
       <body
         className={`antialiased bg-linear-to-br from-slate-950/50 to-slate-950 bg-grid-white/[0.02] overflow-x-hidden `}
       >
+        <script
+  src="https://accounts.google.com/gsi/client"
+  async
+  defer
+/>
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-MW854SZGXZ"></script>
         <script>
           {`
